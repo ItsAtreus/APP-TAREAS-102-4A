@@ -29,9 +29,9 @@
                 <label class="form-label" for="roleFilter">Rol</label>
                 <select class="form-select" id="roleFilter">
                     <option value="">Todos los roles</option>
-                    <option value="tank">Tank</option>
-                    <option value="damage">Damage</option>
-                    <option value="support">Support</option>
+                    <option value="tank">Tanque</option>
+                    <option value="damage">DPS</option>
+                    <option value="support">Healer</option>
                 </select>
             </div>
         </div>
@@ -47,7 +47,7 @@
     const searchInput = document.getElementById('searchHeroes');
     const roleFilter = document.getElementById('roleFilter');
     const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
-    const roleLabels = {tank: 'Tank', damage: 'Damage', support: 'Support', other: 'Otro'};
+    const roleLabels = {tank: 'Tanque', damage: 'DPS', support: 'Healer', other: 'Otro'};
 
     function showMessage(text, isError = false) {
         messageBox.textContent = text;

@@ -23,9 +23,9 @@
                 <div class="col-12 col-md-6">
                     <label class="form-label" for="role">Rol <span class="ow-accent">*</span></label>
                     <select class="form-select" id="role" required>
-                        <option value="tank" {% if hero.role == 'tank' %}selected{% endif %}>Tank</option>
-                        <option value="damage" {% if hero.role == 'damage' %}selected{% endif %}>Damage</option>
-                        <option value="support" {% if hero.role == 'support' %}selected{% endif %}>Support</option>
+                        <option value="tank" {% if hero.role == 'tank' %}selected{% endif %}>Tanque</option>
+                        <option value="damage" {% if hero.role == 'damage' %}selected{% endif %}>DPS</option>
+                        <option value="support" {% if hero.role == 'support' %}selected{% endif %}>Healer</option>
                         <option value="other" {% if not hero or hero.role == 'other' %}selected{% endif %}>Otro</option>
                     </select>
                 </div>
