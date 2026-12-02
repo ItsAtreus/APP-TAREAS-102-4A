@@ -1,5 +1,6 @@
 import json
 import logging
+import ssl
 import time
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
@@ -33,7 +34,11 @@ def fetch_json(path, locale='es-es'):
     )
     for attempt in range(2):
         try:
-            with urlopen(request, timeout=15) as response:
+            # Build a fresh context for each call instead of reusing urllib's
+            # process-wide opener, which can retain an outdated CA store in a
+            # long-running Django development server.
+            context = ssl.create_default_context()
+            with urlopen(request, timeout=15, context=context) as response:
                 return json.loads(response.read().decode('utf-8'))
         except HTTPError as exc:
             raise OverFastError(
