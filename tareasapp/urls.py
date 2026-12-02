@@ -12,6 +12,7 @@ from .auth_views import (
 from .hero_api import (
     HeroDetailAPIView,
     HeroListCreateAPIView,
+    OverFastHealthAPIView,
     SyncHeroDetailAPIView,
     SyncHeroesAPIView,
 )
@@ -29,6 +30,7 @@ urlpatterns = [
     path('api/token/', SessionTokenObtainPairView.as_view(), name='token_obtain_pair'),
     path('api/token/refresh/', SessionTokenRefreshView.as_view(), name='token_refresh'),
     path('api/auth/logout/', LogoutAPIView.as_view(), name='api_logout'),
+    path('api/overfast/health/', OverFastHealthAPIView.as_view(), name='api_overfast_health'),
     path('api/heroes/sync/', SyncHeroesAPIView.as_view(), name='api_heroes_sync'),
     path(
         'api/heroes/<slug:key>/sync-detail/',

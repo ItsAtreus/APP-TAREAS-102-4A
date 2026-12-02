@@ -43,6 +43,7 @@ Las rutas REST de héroes exigen JWT Bearer. El login web crea una sesión Djang
 | `PUT`, `PATCH` | `/api/heroes/{key}/` | Actualizar un héroe. |
 | `DELETE` | `/api/heroes/{key}/` | Eliminar un héroe. |
 | `POST` | `/api/heroes/sync/?locale=es-es` | Importar o actualizar el roster desde OverFast. |
+| `GET` | `/api/overfast/health/` | Comprobar la conexión y el total disponible sin cambiar héroes. |
 | `POST` | `/api/heroes/{key}/sync-detail/?locale=es-es` | Completar la ficha local con datos detallados de OverFast. |
 
 La sincronización externa solo se ejecuta cuando se llama a sus rutas; los datos obtenidos quedan almacenados en MySQL. Si OverFast no está disponible, la API responde con error 502 y los registros ya almacenados siguen disponibles.

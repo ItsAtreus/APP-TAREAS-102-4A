@@ -5,7 +5,7 @@ from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema, inline_serializer
 from rest_framework import serializers, status
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -189,6 +189,34 @@ class SyncHeroesAPIView(APIView):
         if exc.retry_after:
             details['reintentar_en'] = exc.retry_after
         return Response(details, status=status.HTTP_502_BAD_GATEWAY)
+
+
+class OverFastHealthAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get_permissions(self):
+        if settings.DEBUG:
+            return [AllowAny()]
+        return super().get_permissions()
+
+    @extend_schema(
+        tags=['OverFast'],
+        summary='Comprobar la conexión con OverFast sin cambiar héroes',
+        responses={200: inline_serializer(
+            name='OverFastHealthResponse',
+            fields={
+                'conectado': serializers.BooleanField(),
+                'heroes_disponibles': serializers.IntegerField(),
+            },
+        )},
+    )
+    def get(self, request):
+        try:
+            payload = fetch_json('/heroes', 'es-es')
+        except OverFastError as exc:
+            return SyncHeroesAPIView.upstream_error(exc)
+        count = len(payload) if isinstance(payload, list) else 0
+        return Response({'conectado': True, 'heroes_disponibles': count})
 
 
 class SyncHeroDetailAPIView(APIView):

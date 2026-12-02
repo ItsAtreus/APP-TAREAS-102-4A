@@ -1,10 +1,14 @@
 import json
 import logging
+import os
 import ssl
+import sys
 import time
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
-from urllib.request import Request, urlopen
+from urllib.request import Request, getproxies, urlopen
+
+import certifi
 
 
 logger = logging.getLogger(__name__)
@@ -37,7 +41,7 @@ def fetch_json(path, locale='es-es'):
             # Build a fresh context for each call instead of reusing urllib's
             # process-wide opener, which can retain an outdated CA store in a
             # long-running Django development server.
-            context = ssl.create_default_context()
+            context = ssl.create_default_context(cafile=certifi.where())
             with urlopen(request, timeout=15, context=context) as response:
                 return json.loads(response.read().decode('utf-8'))
         except HTTPError as exc:
@@ -52,9 +56,16 @@ def fetch_json(path, locale='es-es'):
                 logger.warning('Falló el primer intento de conexión con OverFast: %s', reason)
                 time.sleep(0.5)
                 continue
+            ca_file = certifi.where()
+            diagnostic = (
+                f'{reason} | Python {sys.version.split()[0]}, '
+                f'reloj {time.strftime("%Y-%m-%dT%H:%M:%S%z")}, '
+                f'CA certifi disponible {os.path.isfile(ca_file)}, '
+                f'proxy configurado {any(getproxies().values())}'
+            )
             raise OverFastError(
                 'No fue posible conectar con OverFast.',
-                diagnostic=str(reason),
+                diagnostic=diagnostic,
             ) from exc
         except (UnicodeDecodeError, json.JSONDecodeError) as exc:
             raise OverFastError('OverFast devolvió una respuesta JSON inválida.') from exc
