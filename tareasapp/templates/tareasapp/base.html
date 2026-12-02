@@ -1,0 +1,57 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Overwatch Hero Archive{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX"
+          crossorigin="anonymous">
+    <link rel="stylesheet" href="{% static 'tareasapp/css/overwatch.css' %}">
+    {% block head %}{% endblock %}
+</head>
+<body>
+    {% if request.session.usuario %}
+    <nav class="navbar navbar-expand-lg navbar-dark ow-navbar">
+        <div class="container">
+            <a class="navbar-brand ow-brand" href="/heroes/"><span class="ow-mark">O</span> HERO ARCHIVE</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                    aria-controls="mainNav" aria-expanded="false" aria-label="Abrir navegación">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <div class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
+                    <a class="nav-link" href="/heroes/">Héroes</a>
+                    <a class="nav-link" href="/api/docs/" target="_blank" rel="noreferrer">Swagger</a>
+                    <span class="navbar-text small text-white-50">{{ request.session.usuario }}</span>
+                    <form id="logoutForm" class="m-0">
+                        {% csrf_token %}
+                        <button class="btn btn-sm btn-outline-light" type="submit">Cerrar sesión</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </nav>
+    {% endif %}
+    <main>{% block content %}{% endblock %}</main>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IE0hB0gzo9y5Bp9mYanr8Bu"
+            crossorigin="anonymous"></script>
+    {% if request.session.usuario %}
+    <script>
+        document.getElementById('logoutForm')?.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const csrf = document.querySelector('#logoutForm [name=csrfmiddlewaretoken]').value;
+            const response = await fetch('/web/logout/', {
+                method: 'POST', credentials: 'same-origin',
+                headers: {'X-CSRFToken': csrf, 'Accept': 'application/json'}
+            });
+            if (response.ok) window.location.replace('/');
+        });
+    </script>
+    {% endif %}
+    {% block scripts %}{% endblock %}
+</body>
+</html>

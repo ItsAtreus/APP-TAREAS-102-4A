@@ -1,0 +1,165 @@
+{% extends 'tareasapp/base.html' %}
+{% block title %}Héroes | Overwatch Hero Archive{% endblock %}
+{% block content %}
+<section class="hero-banner">
+    <div class="container ow-container">
+        <p class="ow-eyebrow mb-2">Overwatch 2 · Catálogo local</p>
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-4">
+            <div>
+                <h1 class="ow-title display-4 mb-2">Roster de héroes</h1>
+                <p class="ow-muted mb-0">Sincroniza perfiles desde OverFast y administra tus registros en MySQL.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-outline-ow" id="syncHeroes" type="button">Sincronizar OverFast</button>
+                <a class="btn btn-ow" href="/heroes/crear/">+ Nuevo héroe</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="container ow-container pb-5">
+    {% csrf_token %}
+    <div class="ow-panel p-3 p-md-4 mb-4">
+        <div class="row g-3 align-items-end">
+            <div class="col-12 col-md-7">
+                <label class="form-label" for="searchHeroes">Buscar</label>
+                <input class="form-control" id="searchHeroes" type="search" placeholder="Nombre o clave del héroe">
+            </div>
+            <div class="col-12 col-md-5">
+                <label class="form-label" for="roleFilter">Rol</label>
+                <select class="form-select" id="roleFilter">
+                    <option value="">Todos los roles</option>
+                    <option value="tank">Tank</option>
+                    <option value="damage">Damage</option>
+                    <option value="support">Support</option>
+                </select>
+            </div>
+        </div>
+    </div>
+    <div id="message" class="alert alert-ow d-none" role="status" aria-live="polite"></div>
+    <div id="heroGrid" class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-4"></div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+    const heroGrid = document.getElementById('heroGrid');
+    const messageBox = document.getElementById('message');
+    const searchInput = document.getElementById('searchHeroes');
+    const roleFilter = document.getElementById('roleFilter');
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+    const roleLabels = {tank: 'Tank', damage: 'Damage', support: 'Support', other: 'Otro'};
+
+    function showMessage(text, isError = false) {
+        messageBox.textContent = text;
+        messageBox.classList.toggle('alert-danger', isError);
+        messageBox.classList.toggle('alert-ow', !isError);
+        messageBox.classList.remove('d-none');
+    }
+
+    function hideMessage() {
+        messageBox.classList.add('d-none');
+    }
+
+    function buildHeroCard(hero) {
+        const column = document.createElement('div');
+        column.className = 'col';
+        const card = document.createElement('article');
+        card.className = 'hero-card';
+        const picture = document.createElement('div');
+        picture.className = 'hero-portrait-wrap';
+        if (hero.portrait) {
+            try {
+                const portraitUrl = new URL(hero.portrait);
+                if (portraitUrl.protocol === 'https:') {
+                    const image = document.createElement('img');
+                    image.className = 'hero-portrait';
+                    image.src = portraitUrl.href;
+                    image.alt = `Retrato de ${hero.name}`;
+                    image.loading = 'lazy';
+                    picture.appendChild(image);
+                }
+            } catch (_) {}
+        }
+        if (!picture.firstChild) {
+            const placeholder = document.createElement('div');
+            placeholder.className = 'hero-portrait-placeholder';
+            placeholder.textContent = '✦';
+            picture.appendChild(placeholder);
+        }
+
+        const content = document.createElement('div');
+        content.className = 'p-3 p-lg-4';
+        const role = document.createElement('span');
+        role.className = 'role-chip';
+        role.textContent = roleLabels[hero.role] || 'Otro';
+        const name = document.createElement('h2');
+        name.className = 'h4 fw-bold mt-3 mb-1';
+        name.textContent = hero.name;
+        const subrole = document.createElement('p');
+        subrole.className = 'small ow-accent mb-2';
+        subrole.textContent = hero.subrole || hero.key;
+        const description = document.createElement('p');
+        description.className = 'small ow-muted mb-3';
+        description.textContent = hero.description || 'Ficha importada desde OverFast. Sincroniza el detalle para ver más información.';
+        const link = document.createElement('a');
+        link.className = 'btn btn-sm btn-outline-ow';
+        link.href = `/heroes/${encodeURIComponent(hero.key)}/`;
+        link.textContent = 'Ver ficha';
+        content.append(role, name, subrole, description, link);
+        card.append(picture, content);
+        column.appendChild(card);
+        return column;
+    }
+
+    async function loadHeroes() {
+        hideMessage();
+        heroGrid.replaceChildren();
+        const params = new URLSearchParams();
+        if (searchInput.value.trim()) params.set('search', searchInput.value.trim());
+        if (roleFilter.value) params.set('role', roleFilter.value);
+        try {
+            const response = await fetch(`/api/heroes/?${params}`, {credentials: 'same-origin'});
+            if (response.status === 401) return window.location.replace('/');
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || 'No se pudo cargar el roster.');
+            if (!data.length) {
+                showMessage('No hay héroes en MySQL todavía. Usa “Sincronizar OverFast” para importarlos.');
+                return;
+            }
+            data.forEach(hero => heroGrid.appendChild(buildHeroCard(hero)));
+        } catch (error) {
+            showMessage(error.message, true);
+        }
+    }
+
+    document.getElementById('syncHeroes').addEventListener('click', async (event) => {
+        const button = event.currentTarget;
+        button.disabled = true;
+        button.textContent = 'Sincronizando…';
+        try {
+            const response = await fetch('/api/heroes/sync/?locale=es-es', {
+                method: 'POST', credentials: 'same-origin',
+                headers: {'X-CSRFToken': csrfToken, 'Accept': 'application/json'}
+            });
+            const data = await response.json();
+            if (response.status === 401) return window.location.replace('/');
+            if (!response.ok) throw new Error(data.error || 'OverFast no pudo sincronizar.');
+            showMessage(`${data.total} héroes sincronizados. ${data.creados} nuevos y ${data.actualizados} actualizados.`);
+            await loadHeroes();
+        } catch (error) {
+            showMessage(error.message, true);
+        } finally {
+            button.disabled = false;
+            button.textContent = 'Sincronizar OverFast';
+        }
+    });
+
+    let searchTimer;
+    searchInput.addEventListener('input', () => {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(loadHeroes, 250);
+    });
+    roleFilter.addEventListener('change', loadHeroes);
+    loadHeroes();
+</script>
+{% endblock %}
