@@ -14,9 +14,9 @@ class Hero(models.Model):
     """Héroe almacenado localmente, importado desde OverFast o creado manualmente."""
 
     class Role(models.TextChoices):
-        TANK = "tank", "Tank"
-        DAMAGE = "damage", "Damage"
-        SUPPORT = "support", "Support"
+        TANK = "tank", "Tanque"
+        DAMAGE = "damage", "DPS"
+        SUPPORT = "support", "Healer"
         OTHER = "other", "Otro"
 
     class Source(models.TextChoices):
