@@ -1,5 +1,6 @@
 from urllib.parse import quote
 
+from django.conf import settings
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema, inline_serializer
@@ -183,6 +184,8 @@ class SyncHeroesAPIView(APIView):
         details = {'error': str(exc)}
         if exc.status_code is not None:
             details['estado_overfast'] = exc.status_code
+        if settings.DEBUG and exc.diagnostic:
+            details['detalle'] = exc.diagnostic
         if exc.retry_after:
             details['reintentar_en'] = exc.retry_after
         return Response(details, status=status.HTTP_502_BAD_GATEWAY)
@@ -215,7 +218,10 @@ class SyncHeroDetailAPIView(APIView):
             details = fetch_json(f'/heroes/{quote(hero.key, safe="")}', locale)
         except OverFastError as exc:
             status_code = status.HTTP_404_NOT_FOUND if exc.status_code == 404 else status.HTTP_502_BAD_GATEWAY
-            return Response({'error': str(exc)}, status=status_code)
+            error_data = {'error': str(exc)}
+            if settings.DEBUG and exc.diagnostic:
+                error_data['detalle'] = exc.diagnostic
+            return Response(error_data, status=status_code)
         if not isinstance(details, dict):
             return Response(
                 {'error': 'OverFast devolvió un formato inesperado.'},

@@ -143,7 +143,10 @@
             });
             const data = await response.json();
             if (response.status === 401) return window.location.replace('/');
-            if (!response.ok) throw new Error(data.error || 'OverFast no pudo sincronizar.');
+            if (!response.ok) {
+                const errorText = [data.error, data.detalle].filter(Boolean).join(' — ');
+                throw new Error(errorText || 'OverFast no pudo sincronizar.');
+            }
             showMessage(`${data.total} héroes sincronizados. ${data.creados} nuevos y ${data.actualizados} actualizados.`);
             await loadHeroes();
         } catch (error) {
