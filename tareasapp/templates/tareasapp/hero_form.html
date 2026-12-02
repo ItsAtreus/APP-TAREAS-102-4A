@@ -1,0 +1,134 @@
+{% extends 'tareasapp/base.html' %}
+{% block title %}{% if hero %}Editar {{ hero.name }}{% else %}Nuevo héroe{% endif %} | Hero Archive{% endblock %}
+{% block content %}
+<section class="container ow-container py-5">
+    <p class="ow-eyebrow mb-2">Gestión local · MySQL</p>
+    <h1 class="ow-title display-5 mb-2">{% if hero %}Editar héroe{% else %}Agregar héroe{% endif %}</h1>
+    <p class="ow-muted mb-4">Completa los datos que administrará la API de Overwatch Hero Archive.</p>
+    <div class="ow-panel p-3 p-md-4 p-xl-5">
+        <form id="heroForm" data-key="{{ hero.key|default:''|escape }}">
+            {% csrf_token %}
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    <label class="form-label" for="key">Clave API</label>
+                    <input class="form-control" id="key" maxlength="80" pattern="[a-z0-9-]+"
+                           value="{{ hero.key|default:'' }}" {% if hero %}readonly{% endif %}
+                           placeholder="Se genera desde el nombre si se deja vacío">
+                    <div class="form-text text-white-50">Solo letras minúsculas, números y guiones.</div>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="form-label" for="name">Nombre <span class="ow-accent">*</span></label>
+                    <input class="form-control" id="name" maxlength="100" required value="{{ hero.name|default:'' }}">
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="form-label" for="role">Rol <span class="ow-accent">*</span></label>
+                    <select class="form-select" id="role" required>
+                        <option value="tank" {% if hero.role == 'tank' %}selected{% endif %}>Tank</option>
+                        <option value="damage" {% if hero.role == 'damage' %}selected{% endif %}>Damage</option>
+                        <option value="support" {% if hero.role == 'support' %}selected{% endif %}>Support</option>
+                        <option value="other" {% if not hero or hero.role == 'other' %}selected{% endif %}>Otro</option>
+                    </select>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="form-label" for="subrole">Subrol</label>
+                    <input class="form-control" id="subrole" maxlength="60" value="{{ hero.subrole|default:'' }}">
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="portrait">URL del retrato</label>
+                    <input class="form-control" id="portrait" type="url" maxlength="2048" value="{{ hero.portrait|default:'' }}">
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="description">Descripción</label>
+                    <textarea class="form-control" id="description" rows="4">{{ hero.description|default:'' }}</textarea>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="form-label" for="location">Ubicación</label>
+                    <input class="form-control" id="location" maxlength="150" value="{{ hero.location|default:'' }}">
+                </div>
+                <div class="col-12 col-md-3">
+                    <label class="form-label" for="birthday">Cumpleaños</label>
+                    <input class="form-control" id="birthday" maxlength="40" value="{{ hero.birthday|default:'' }}">
+                </div>
+                <div class="col-12 col-md-3">
+                    <label class="form-label" for="age">Edad</label>
+                    <input class="form-control" id="age" type="number" min="0" max="120" value="{{ hero.age|default_if_none:'' }}">
+                </div>
+                <div class="col-12 col-md-4">
+                    <label class="form-label" for="health">Salud</label>
+                    <input class="form-control" id="health" type="number" min="0" value="{{ hero.health|default:0 }}">
+                </div>
+                <div class="col-12 col-md-4">
+                    <label class="form-label" for="armor">Armadura</label>
+                    <input class="form-control" id="armor" type="number" min="0" value="{{ hero.armor|default:0 }}">
+                </div>
+                <div class="col-12 col-md-4">
+                    <label class="form-label" for="shields">Escudos</label>
+                    <input class="form-control" id="shields" type="number" min="0" value="{{ hero.shields|default:0 }}">
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="gamemodes">Modos de juego</label>
+                    <input class="form-control" id="gamemodes" value="{% if hero.gamemodes %}{{ hero.gamemodes|join:', ' }}{% endif %}" placeholder="quickplay, stadium">
+                    <div class="form-text text-white-50">Separa varios modos con coma.</div>
+                </div>
+            </div>
+            <div id="formMessage" class="alert alert-ow d-none mt-4" role="alert"></div>
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                <button class="btn btn-ow" id="saveHero" type="submit">Guardar</button>
+                <a class="btn btn-outline-light" href="{% if hero %}/heroes/{{ hero.key }}/{% else %}/heroes/{% endif %}">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+    const form = document.getElementById('heroForm');
+    const heroKey = form.dataset.key;
+    const formMessage = document.getElementById('formMessage');
+    const saveButton = document.getElementById('saveHero');
+    const csrfToken = form.querySelector('[name=csrfmiddlewaretoken]').value;
+    const numberValue = (id) => Number(document.getElementById(id).value || 0);
+
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        formMessage.classList.add('d-none');
+        saveButton.disabled = true;
+        const payload = {
+            name: document.getElementById('name').value.trim(),
+            role: document.getElementById('role').value,
+            subrole: document.getElementById('subrole').value.trim(),
+            portrait: document.getElementById('portrait').value.trim(),
+            description: document.getElementById('description').value.trim(),
+            location: document.getElementById('location').value.trim(),
+            birthday: document.getElementById('birthday').value.trim(),
+            age: document.getElementById('age').value ? numberValue('age') : null,
+            health: numberValue('health'),
+            armor: numberValue('armor'),
+            shields: numberValue('shields'),
+            gamemodes: document.getElementById('gamemodes').value.split(',').map(item => item.trim()).filter(Boolean)
+        };
+        const typedKey = document.getElementById('key').value.trim();
+        if (typedKey) payload.key = typedKey;
+        const method = heroKey ? 'PUT' : 'POST';
+        const url = heroKey ? `/api/heroes/${encodeURIComponent(heroKey)}/` : '/api/heroes/';
+        try {
+            const response = await fetch(url, {
+                method, credentials: 'same-origin',
+                headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrfToken},
+                body: JSON.stringify(payload)
+            });
+            const data = await response.json();
+            if (response.status === 401) return window.location.replace('/');
+            if (!response.ok) {
+                const detail = Object.entries(data).map(([key, value]) => `${key}: ${Array.isArray(value) ? value.join(' ') : value}`).join(' · ');
+                throw new Error(detail || 'No se pudo guardar el héroe.');
+            }
+            window.location.replace(`/heroes/${encodeURIComponent(data.key)}/`);
+        } catch (error) {
+            formMessage.textContent = error.message;
+            formMessage.classList.remove('d-none');
+            saveButton.disabled = false;
+        }
+    });
+</script>
+{% endblock %}

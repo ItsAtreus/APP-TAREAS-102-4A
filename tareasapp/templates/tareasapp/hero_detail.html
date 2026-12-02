@@ -1,0 +1,114 @@
+{% extends 'tareasapp/base.html' %}
+{% block title %}{{ hero.name }} | Hero Archive{% endblock %}
+{% block content %}
+<section class="container ow-container py-5">
+    {% csrf_token %}
+    <a class="link-light link-underline-opacity-50" href="/heroes/">← Volver al roster</a>
+    <div class="row g-4 g-xl-5 align-items-start mt-2">
+        <div class="col-12 col-lg-5 text-center">
+            {% if hero.portrait %}
+            <img class="hero-detail-portrait shadow-lg" src="{{ hero.portrait }}" alt="Retrato de {{ hero.name }}">
+            {% else %}
+            <div class="ow-panel hero-detail-portrait mx-auto d-grid place-items-center p-5">Sin retrato</div>
+            {% endif %}
+        </div>
+        <div class="col-12 col-lg-7">
+            <p class="ow-eyebrow mb-2">{{ hero.source }} · {{ hero.key }}</p>
+            <span class="role-chip">{{ hero.get_role_display }}</span>
+            <h1 class="ow-title display-3 mt-3 mb-1">{{ hero.name }}</h1>
+            <p class="ow-accent fs-5">{{ hero.subrole|default:'Héroe de Overwatch' }}</p>
+            <p class="ow-muted fs-5">{{ hero.description|default:'Esta ficha todavía no tiene descripción.' }}</p>
+            <div class="ow-panel p-3 p-md-4 mt-4">
+                <div class="row g-3">
+                    <div class="col-6 col-md-4"><span class="ow-muted small d-block">Ubicación</span><strong>{{ hero.location|default:'—' }}</strong></div>
+                    <div class="col-6 col-md-4"><span class="ow-muted small d-block">Edad</span><strong>{% if hero.age %}{{ hero.age }}{% else %}—{% endif %}</strong></div>
+                    <div class="col-6 col-md-4"><span class="ow-muted small d-block">Cumpleaños</span><strong>{{ hero.birthday|default:'—' }}</strong></div>
+                    <div class="col-4"><span class="ow-muted small d-block">Salud</span><strong>{{ hero.health }}</strong></div>
+                    <div class="col-4"><span class="ow-muted small d-block">Armadura</span><strong>{{ hero.armor }}</strong></div>
+                    <div class="col-4"><span class="ow-muted small d-block">Escudos</span><strong>{{ hero.shields }}</strong></div>
+                </div>
+                {% if hero.gamemodes %}
+                <div class="mt-3"><span class="ow-muted small d-block mb-1">Modos de juego</span>
+                    {% for mode in hero.gamemodes %}<span class="badge text-bg-dark border border-secondary me-1">{{ mode }}</span>{% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            <div id="detailMessage" class="alert alert-ow d-none mt-3" role="status"></div>
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                <button id="syncDetail" class="btn btn-outline-ow" type="button">Actualizar ficha desde OverFast</button>
+                <a class="btn btn-ow" href="/heroes/{{ hero.key }}/editar/">Editar héroe</a>
+                <button id="deleteHero" class="btn btn-outline-danger" type="button">Eliminar</button>
+            </div>
+        </div>
+    </div>
+
+    {% if hero.overfast_data.abilities %}
+    <section class="mt-5">
+        <p class="ow-eyebrow mb-2">Habilidades</p>
+        <h2 class="ow-title h2 mb-4">Kit del héroe</h2>
+        <div class="row g-3">
+            {% for ability in hero.overfast_data.abilities %}
+            <div class="col-12 col-md-6">
+                <article class="ability-item h-100">
+                    <div class="d-flex gap-3 align-items-start">
+                        {% if ability.icon %}<img class="ability-icon" src="{{ ability.icon }}" alt="">{% endif %}
+                        <div><h3 class="h5 mb-1">{{ ability.name }}</h3><p class="ow-muted mb-0">{{ ability.description }}</p></div>
+                    </div>
+                </article>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    {% if hero.overfast_data.story.summary %}
+    <section class="ow-panel p-4 p-md-5 mt-5">
+        <p class="ow-eyebrow mb-2">Historia</p>
+        <h2 class="ow-title h2 mb-3">{{ hero.name }}</h2>
+        <p class="ow-muted mb-0">{{ hero.overfast_data.story.summary }}</p>
+    </section>
+    {% endif %}
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+    const heroKey = "{{ hero.key|escapejs }}";
+    const detailMessage = document.getElementById('detailMessage');
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+    const endpoint = `/api/heroes/${encodeURIComponent(heroKey)}/`;
+
+    document.getElementById('syncDetail').addEventListener('click', async (event) => {
+        const button = event.currentTarget;
+        button.disabled = true;
+        button.textContent = 'Consultando OverFast…';
+        try {
+            const response = await fetch(`${endpoint}sync-detail/?locale=es-es`, {
+                method: 'POST', credentials: 'same-origin',
+                headers: {'X-CSRFToken': csrfToken, 'Accept': 'application/json'}
+            });
+            const data = await response.json();
+            if (response.status === 401) return window.location.replace('/');
+            if (!response.ok) throw new Error(data.error || 'No se pudo actualizar la ficha.');
+            window.location.reload();
+        } catch (error) {
+            detailMessage.textContent = error.message;
+            detailMessage.classList.remove('d-none');
+            button.disabled = false;
+            button.textContent = 'Actualizar ficha desde OverFast';
+        }
+    });
+
+    document.getElementById('deleteHero').addEventListener('click', async () => {
+        if (!window.confirm(`¿Eliminar a ${document.querySelector('h1').textContent}?`)) return;
+        const response = await fetch(endpoint, {
+            method: 'DELETE', credentials: 'same-origin',
+            headers: {'X-CSRFToken': csrfToken, 'Accept': 'application/json'}
+        });
+        if (response.status === 401) return window.location.replace('/');
+        if (response.ok) return window.location.replace('/heroes/');
+        const data = await response.json();
+        detailMessage.textContent = data.error || 'No se pudo eliminar el héroe.';
+        detailMessage.classList.remove('d-none');
+    });
+</script>
+{% endblock %}

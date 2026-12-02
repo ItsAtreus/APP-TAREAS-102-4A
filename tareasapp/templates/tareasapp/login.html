@@ -1,270 +1,67 @@
-
-<!DOCTYPE html>
-<html lang="es">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Iniciar sesión</title>
-
-    <style>
-        /* ESTILOS GENERALES */
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-            font-family: "Segoe UI", Arial, sans-serif;
-            color: #1e293b;
-
-            background: linear-gradient(
-                135deg,
-                #dbeafe 0%,
-                #eff6ff 50%,
-                #bfdbfe 100%
-            );
-        }
-
-        /* TARJETA DE INICIO DE SESIÓN */
-        .contenedor-login {
-            width: 100%;
-            max-width: 420px;
-            padding: 40px 35px;
-            background-color: #ffffff;
-            border: 1px solid rgba(255, 255, 255, 0.8);
-            border-radius: 20px;
-            box-shadow: 0 15px 40px rgba(37, 99, 235, 0.12);
-        }
-
-        /* TÍTULO Y DESCRIPCIÓN */
-        h1 {
-            margin-bottom: 10px;
-            color: #1d4ed8;
-            font-size: 30px;
-            text-align: center;
-            letter-spacing: -0.5px;
-        }
-
-        .subtitulo {
-            margin-bottom: 25px;
-            color: #64748b;
-            font-size: 14px;
-            line-height: 1.5;
-            text-align: center;
-        }
-
-        /* FORMULARIO */
-        form {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        label {
-            margin-top: 8px;
-            color: #334155;
-            font-size: 14px;
-            font-weight: 600;
-        }
-
-        input {
-            width: 100%;
-            padding: 13px 15px;
-            font-family: inherit;
-            font-size: 15px;
-            color: #1e293b;
-            background-color: #f8fafc;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            outline: none;
-
-            transition: border-color 0.2s,
-                        box-shadow 0.2s,
-                        background-color 0.2s;
-        }
-
-        input::placeholder {
-            color: #94a3b8;
-        }
-
-        input:hover {
-            border-color: #93c5fd;
-        }
-
-        input:focus {
-            background-color: #ffffff;
-            border-color: #3b82f6;
-            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12);
-        }
-
-        /* BOTÓN */
-        button {
-            width: 100%;
-            margin-top: 20px;
-            padding: 14px;
-            font-family: inherit;
-            font-size: 16px;
-            font-weight: 600;
-            color: #ffffff;
-            background: linear-gradient(135deg, #3b82f6, #2563eb);
-            border: none;
-            border-radius: 10px;
-            cursor: pointer;
-
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-
-        button:hover {
-            background: linear-gradient(135deg, #2563eb, #1d4ed8);
-            box-shadow: 0 8px 18px rgba(37, 99, 235, 0.25);
-            transform: translateY(-2px);
-        }
-
-        button:active {
-            transform: translateY(0);
-        }
-
-        button:focus-visible {
-            outline: 3px solid #93c5fd;
-            outline-offset: 3px;
-        }
-
-        /* MENSAJES DE RESPUESTA */
-        #mensaje {
-            margin-top: 20px;
-            padding: 12px;
-            border-radius: 8px;
-            font-size: 14px;
-            text-align: center;
-            overflow-wrap: anywhere;
-        }
-
-        #mensaje:empty {
-            display: none;
-        }
-
-        #mensaje.exito {
-            color: #166534;
-            background-color: #dcfce7;
-            border: 1px solid #bbf7d0;
-        }
-
-        #mensaje.error {
-            color: #b91c1c;
-            background-color: #fee2e2;
-            border: 1px solid #fecaca;
-        }
-
-        /* DISEÑO PARA CELULARES */
-        @media (max-width: 480px) {
-            .contenedor-login {
-                padding: 30px 22px;
-                border-radius: 16px;
-            }
-
-            h1 {
-                font-size: 26px;
-            }
-        }
-    </style>
-</head>
-
-<body>
-
-    <div class="contenedor-login">
-
-        <h1>Iniciar sesión</h1>
-
-        <p class="subtitulo">
-            Ingresa tus credenciales para continuar.
-        </p>
-
+{% extends 'tareasapp/base.html' %}
+{% load static %}
+{% block title %}Iniciar sesión | Hero Archive{% endblock %}
+{% block content %}
+<section class="login-wrap">
+    <div class="ow-panel login-panel shadow-lg">
+        <div class="text-center">
+            <img class="ow-login-logo" src="{% static 'tareasapp/img/overwatch-logo.png' %}" alt="Logo de Overwatch">
+            <p class="ow-eyebrow mb-2">Archivo de héroes</p>
+            <h1 class="ow-title h2 mb-2">Overwatch Hero Archive</h1>
+            <p class="ow-muted mb-4">Inicia sesión para explorar y administrar el roster.</p>
+        </div>
         <form id="formLogin">
-
-            <label for="username">Usuario:</label>
-            <input
-                type="text"
-                id="username"
-                name="username"
-                placeholder="Ingresa tu usuario"
-                autocomplete="username"
-                required
-            >
-
-            <label for="password">Contraseña:</label>
-            <input
-                type="password"
-                id="password"
-                name="password"
-                placeholder="Ingresa tu contraseña"
-                autocomplete="current-password"
-                required
-            >
-
-            <button type="submit">Ingresar</button>
-
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label" for="username">Usuario</label>
+                <input class="form-control form-control-lg" type="text" id="username" name="username"
+                       autocomplete="username" placeholder="Tu usuario" required>
+            </div>
+            <div class="mb-4">
+                <label class="form-label" for="password">Contraseña</label>
+                <input class="form-control form-control-lg" type="password" id="password" name="password"
+                       autocomplete="current-password" placeholder="Tu contraseña" required>
+            </div>
+            <button class="btn btn-ow btn-lg w-100" id="btnIngresar" type="submit">Ingresar</button>
         </form>
-
-        <p id="mensaje" role="status" aria-live="polite"></p>
-
+        <div id="mensaje" class="alert alert-ow mt-3 mb-0 d-none" role="status" aria-live="polite"></div>
+        <p class="text-center small text-white-50 mt-4 mb-0">Las sesiones usan JWT y se guardan en MySQL.</p>
     </div>
-
-    <script>
-        const formulario = document.getElementById('formLogin');
-        const mensaje = document.getElementById('mensaje');
-
-        formulario.addEventListener('submit', async function(event) {
-            event.preventDefault();
-
-            const username = document.getElementById('username').value;
-            const password = document.getElementById('password').value;
-
-            mensaje.textContent = '';
-            mensaje.className = '';
-
-            try {
-                const respuesta = await fetch('/api/login/', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        username: username,
-                        password: password
-                    })
-                });
-
-                const datos = await respuesta.json();
-
-                if (respuesta.ok) {
-                    sessionStorage.setItem('token', datos.token);
-
-                    mensaje.textContent = 'Inicio de sesión correcto';
-                    mensaje.className = 'exito';
-
-                    window.location.href = '/tareas/';
-                } else {
-                    mensaje.textContent =
-                        datos.error || 'Error al iniciar sesión';
-
-                    mensaje.className = 'error';
-                }
-
-            } catch (error) {
-                mensaje.textContent =
-                    'No se pudo conectar con el servidor. Intenta nuevamente.';
-
-                mensaje.className = 'error';
-            }
-        });
-    </script>
-
-</body>
-</html>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+    const formLogin = document.getElementById('formLogin');
+    const message = document.getElementById('mensaje');
+    const submitButton = document.getElementById('btnIngresar');
+    formLogin.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        message.classList.add('d-none');
+        submitButton.disabled = true;
+        submitButton.textContent = 'Validando…';
+        try {
+            const response = await fetch('/web/login/', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': formLogin.querySelector('[name=csrfmiddlewaretoken]').value
+                },
+                body: JSON.stringify({
+                    username: document.getElementById('username').value.trim(),
+                    password: document.getElementById('password').value
+                })
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || 'No se pudo iniciar sesión.');
+            window.location.replace('/heroes/');
+        } catch (error) {
+            message.textContent = error.message;
+            message.classList.remove('d-none');
+        } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = 'Ingresar';
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,599 @@
+openapi: 3.0.3
+info:
+  title: Overwatch Hero Archive API
+  version: 1.0.0
+  description: API REST de héroes de Overwatch con datos locales en MySQL y sincronización
+    desde OverFast. Requiere JWT Bearer en las rutas protegidas.
+paths:
+  /api/auth/logout/:
+    post:
+      operationId: api_auth_logout_create
+      summary: Cerrar y revocar la sesión actual
+      tags:
+      - Autenticación
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LogoutRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LogoutRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LogoutRequest'
+      security:
+      - jwtAuth: []
+      - sessionAuth: []
+      responses:
+        '200':
+          description: Sesión revocada.
+        '401':
+          description: Token ausente o inválido.
+  /api/heroes/:
+    get:
+      operationId: api_heroes_list
+      summary: Listar los héroes guardados en MySQL
+      parameters:
+      - in: query
+        name: role
+        schema:
+          type: string
+        description: Filtra por tank, damage o support.
+      - in: query
+        name: search
+        schema:
+          type: string
+        description: Busca por nombre o clave.
+      tags:
+      - Héroes
+      security:
+      - jwtAuth: []
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HeroSummary'
+          description: ''
+    post:
+      operationId: api_heroes_create
+      summary: Crear un héroe local
+      tags:
+      - Héroes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Hero'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Hero'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Hero'
+        required: true
+      security:
+      - jwtAuth: []
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hero'
+          description: ''
+        '400':
+          description: Datos inválidos o clave repetida.
+  /api/heroes/{key}/:
+    get:
+      operationId: api_heroes_retrieve
+      summary: Consultar un héroe por clave
+      parameters:
+      - in: path
+        name: key
+        schema:
+          type: string
+        required: true
+      tags:
+      - Héroes
+      security:
+      - jwtAuth: []
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hero'
+          description: ''
+        '404':
+          description: Héroe no encontrado.
+    put:
+      operationId: api_heroes_update
+      summary: Actualizar un héroe por clave
+      parameters:
+      - in: path
+        name: key
+        schema:
+          type: string
+        required: true
+      tags:
+      - Héroes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Hero'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Hero'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Hero'
+        required: true
+      security:
+      - jwtAuth: []
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hero'
+          description: ''
+        '400':
+          description: Datos inválidos.
+        '404':
+          description: Héroe no encontrado.
+    patch:
+      operationId: api_heroes_partial_update
+      summary: Actualizar campos de un héroe
+      parameters:
+      - in: path
+        name: key
+        schema:
+          type: string
+        required: true
+      tags:
+      - Héroes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedHero'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedHero'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedHero'
+      security:
+      - jwtAuth: []
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hero'
+          description: ''
+        '400':
+          description: Datos inválidos.
+    delete:
+      operationId: api_heroes_destroy
+      summary: Eliminar un héroe por clave
+      parameters:
+      - in: path
+        name: key
+        schema:
+          type: string
+        required: true
+      tags:
+      - Héroes
+      security:
+      - jwtAuth: []
+      - sessionAuth: []
+      responses:
+        '204':
+          description: Héroe eliminado.
+  /api/heroes/{key}/sync-detail/:
+    post:
+      operationId: api_heroes_sync_detail_create
+      summary: Actualizar la ficha de un héroe desde OverFast
+      parameters:
+      - in: path
+        name: key
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: locale
+        schema:
+          type: string
+        description: Idioma de los datos.
+      tags:
+      - OverFast
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Hero'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Hero'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Hero'
+        required: true
+      security:
+      - jwtAuth: []
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hero'
+          description: ''
+        '404':
+          description: Héroe no encontrado.
+        '502':
+          description: OverFast no respondió correctamente.
+  /api/heroes/sync/:
+    post:
+      operationId: api_heroes_sync_create
+      summary: Importar o actualizar la lista de héroes desde OverFast
+      parameters:
+      - in: query
+        name: locale
+        schema:
+          type: string
+        description: Idioma; por defecto es es-es.
+      tags:
+      - OverFast
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HeroSummary'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/HeroSummary'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/HeroSummary'
+        required: true
+      security:
+      - jwtAuth: []
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OverFastSyncResponse'
+          description: ''
+        '502':
+          description: OverFast no respondió correctamente.
+  /api/token/:
+    post:
+      operationId: api_token_create
+      summary: Obtener Access Token y Refresh Token
+      tags:
+      - Autenticación
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenObtainRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenObtainRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenObtainRequest'
+        required: true
+      responses:
+        '200':
+          description: Tokens JWT y sesión creados.
+        '401':
+          description: Credenciales incorrectas.
+  /api/token/refresh/:
+    post:
+      operationId: api_token_refresh_create
+      description: |-
+        Takes a refresh type JSON web token and returns an access type JSON web
+        token if the refresh token is valid.
+      summary: Renovar Access Token
+      tags:
+      - Autenticación
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+        required: true
+      responses:
+        '200':
+          description: Access Token renovado.
+        '400':
+          description: Refresh Token inválido, vencido o revocado.
+components:
+  schemas:
+    Hero:
+      type: object
+      properties:
+        key:
+          type: string
+          maxLength: 80
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          maxLength: 100
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        subrole:
+          type: string
+          maxLength: 60
+        portrait:
+          type: string
+          format: uri
+          maxLength: 2048
+        description:
+          type: string
+        location:
+          type: string
+          maxLength: 150
+        birthday:
+          type: string
+          maxLength: 40
+        age:
+          type: integer
+          maximum: 65535
+          minimum: 0
+          nullable: true
+        health:
+          type: integer
+          maximum: 65535
+          minimum: 0
+        armor:
+          type: integer
+          maximum: 65535
+          minimum: 0
+        shields:
+          type: integer
+          maximum: 65535
+          minimum: 0
+        gamemodes: {}
+        source:
+          allOf:
+          - $ref: '#/components/schemas/SourceEnum'
+          readOnly: true
+        source_locale:
+          type: string
+          maxLength: 10
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        overfast_data:
+          readOnly: true
+      required:
+      - created_at
+      - name
+      - overfast_data
+      - source
+      - updated_at
+    HeroSummary:
+      type: object
+      properties:
+        key:
+          type: string
+          maxLength: 80
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          maxLength: 100
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        subrole:
+          type: string
+          maxLength: 60
+        portrait:
+          type: string
+          format: uri
+          maxLength: 2048
+        description:
+          type: string
+        location:
+          type: string
+          maxLength: 150
+        birthday:
+          type: string
+          maxLength: 40
+        age:
+          type: integer
+          maximum: 65535
+          minimum: 0
+          nullable: true
+        health:
+          type: integer
+          maximum: 65535
+          minimum: 0
+        armor:
+          type: integer
+          maximum: 65535
+          minimum: 0
+        shields:
+          type: integer
+          maximum: 65535
+          minimum: 0
+        gamemodes: {}
+        source:
+          allOf:
+          - $ref: '#/components/schemas/SourceEnum'
+          readOnly: true
+        source_locale:
+          type: string
+          maxLength: 10
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - key
+      - name
+      - source
+      - updated_at
+    LogoutRequest:
+      type: object
+      properties:
+        refresh:
+          type: string
+    OverFastSyncResponse:
+      type: object
+      properties:
+        mensaje:
+          type: string
+        creados:
+          type: integer
+        actualizados:
+          type: integer
+        total:
+          type: integer
+        locale:
+          type: string
+      required:
+      - actualizados
+      - creados
+      - locale
+      - mensaje
+      - total
+    PatchedHero:
+      type: object
+      properties:
+        key:
+          type: string
+          maxLength: 80
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          maxLength: 100
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        subrole:
+          type: string
+          maxLength: 60
+        portrait:
+          type: string
+          format: uri
+          maxLength: 2048
+        description:
+          type: string
+        location:
+          type: string
+          maxLength: 150
+        birthday:
+          type: string
+          maxLength: 40
+        age:
+          type: integer
+          maximum: 65535
+          minimum: 0
+          nullable: true
+        health:
+          type: integer
+          maximum: 65535
+          minimum: 0
+        armor:
+          type: integer
+          maximum: 65535
+          minimum: 0
+        shields:
+          type: integer
+          maximum: 65535
+          minimum: 0
+        gamemodes: {}
+        source:
+          allOf:
+          - $ref: '#/components/schemas/SourceEnum'
+          readOnly: true
+        source_locale:
+          type: string
+          maxLength: 10
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        overfast_data:
+          readOnly: true
+    RoleEnum:
+      enum:
+      - tank
+      - damage
+      - support
+      - other
+      type: string
+      description: |-
+        * `tank` - Tank
+        * `damage` - Damage
+        * `support` - Support
+        * `other` - Otro
+    SourceEnum:
+      enum:
+      - overfast
+      - manual
+      type: string
+      description: |-
+        * `overfast` - OverFast
+        * `manual` - Manual
+    TokenObtainRequest:
+      type: object
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+      required:
+      - password
+      - username
+    TokenRefreshRequest:
+      type: object
+      properties:
+        refresh:
+          type: string
+      required:
+      - refresh
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    sessionAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid
+      description: Cookie de sesión Django con JWT almacenado en el servidor.
