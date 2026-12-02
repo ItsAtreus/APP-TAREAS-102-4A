@@ -16,6 +16,7 @@ body {
 .ow-navbar { background: rgba(15, 19, 23, .94); border-bottom: 1px solid var(--ow-line); backdrop-filter: blur(12px); }
 .ow-brand { font-weight: 800; letter-spacing: .09em; }
 .ow-mark { display: inline-grid; width: 2rem; height: 2rem; margin-right: .45rem; place-items: center; color: var(--ow-ink); background: var(--ow-orange); border-radius: 50%; font-weight: 900; }
+.ow-brand-logo { display: inline-block; width: 2rem; height: 2rem; margin-right: .45rem; object-fit: contain; border-radius: 50%; background: #101418; vertical-align: middle; }
 .ow-container { max-width: 1180px; }
 .ow-eyebrow { color: var(--ow-orange-light); font-size: .76rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
 .ow-title { font-weight: 800; letter-spacing: -.035em; }
