@@ -1,9 +1,9 @@
 {% extends 'tareasapp/base.html' %}
-{% block title %}{{ hero.name }} | Hero Archive{% endblock %}
+{% block title %}{{ hero.name }} | Archivo de Heroes {% endblock %}
 {% block content %}
 <section class="container ow-container py-5">
     {% csrf_token %}
-    <a class="link-light link-underline-opacity-50" href="/heroes/">← Volver al roster</a>
+    <a class="link-light link-underline-opacity-50" href="/heroes/">← Volver a la plantilla</a>
     <div class="row g-4 g-xl-5 align-items-start mt-2">
         <div class="col-12 col-lg-5 text-center">
             {% if hero.portrait %}

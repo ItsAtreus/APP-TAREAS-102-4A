@@ -1,46 +1,223 @@
 :root {
     --ow-orange: #f06423;
-    --ow-orange-light: #ff8b4d;
-    --ow-ink: #12161b;
-    --ow-panel: #1d242b;
-    --ow-muted: #a9b1b9;
-    --ow-line: rgba(255, 255, 255, .1);
+    --ow-orange-light: #ff9a60;
+    --ow-ink: #171a1d;
+    --ow-panel: #24282d;
+    --ow-muted: #b5bbc1;
+    --ow-line: #454b51;
 }
+
 body {
     min-height: 100vh;
-    color: #f5f6f7;
-    background: radial-gradient(ellipse at 80% 0%, rgba(240, 100, 35, .14), transparent 34rem),
-                linear-gradient(145deg, #11151a 0%, #1b2229 58%, #101317 100%);
-    font-family: "Segoe UI", Arial, sans-serif;
+    color: #f2f2f2;
+    background: #191c1f;
+    font-family: Arial, Helvetica, sans-serif;
 }
-.ow-navbar { background: rgba(15, 19, 23, .94); border-bottom: 1px solid var(--ow-line); backdrop-filter: blur(12px); }
-.ow-brand { font-weight: 800; letter-spacing: .09em; }
-.ow-mark { display: inline-grid; width: 2rem; height: 2rem; margin-right: .45rem; place-items: center; color: var(--ow-ink); background: var(--ow-orange); border-radius: 50%; font-weight: 900; }
-.ow-brand-logo { display: inline-block; width: 2rem; height: 2rem; margin-right: .45rem; object-fit: contain; border-radius: 50%; background: #101418; vertical-align: middle; }
-.ow-container { max-width: 1180px; }
-.ow-eyebrow { color: var(--ow-orange-light); font-size: .76rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
-.ow-title { font-weight: 800; letter-spacing: -.035em; }
-.ow-muted { color: var(--ow-muted); }
-.ow-panel { background: var(--ow-panel); border: 1px solid var(--ow-line); border-radius: 1rem; }
-.ow-accent { color: var(--ow-orange-light); }
-.btn-ow { --bs-btn-color: #17191c; --bs-btn-bg: var(--ow-orange); --bs-btn-border-color: var(--ow-orange); --bs-btn-hover-color: #17191c; --bs-btn-hover-bg: var(--ow-orange-light); --bs-btn-hover-border-color: var(--ow-orange-light); font-weight: 750; }
-.btn-outline-ow { --bs-btn-color: #ffd5c2; --bs-btn-border-color: rgba(240, 100, 35, .65); --bs-btn-hover-color: #17191c; --bs-btn-hover-bg: var(--ow-orange); --bs-btn-hover-border-color: var(--ow-orange); }
-.form-control, .form-select { color: #f5f6f7; background-color: #151a1f; border-color: rgba(255, 255, 255, .15); }
-.form-control:focus, .form-select:focus { color: #fff; background-color: #151a1f; border-color: var(--ow-orange); box-shadow: 0 0 0 .2rem rgba(240, 100, 35, .18); }
-.form-control::placeholder { color: #89939c; }
-.form-label { color: #e9ecef; font-weight: 650; }
-.hero-card { height: 100%; overflow: hidden; color: #f5f6f7; background: linear-gradient(160deg, #252e36, #171c21 76%); border: 1px solid var(--ow-line); border-radius: 1rem; transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
-.hero-card:hover { transform: translateY(-4px); border-color: rgba(240, 100, 35, .7); box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, .24); }
-.hero-portrait-wrap { height: 208px; overflow: hidden; background: #101418; }
-.hero-portrait { width: 100%; height: 100%; object-fit: cover; object-position: center 28%; }
-.hero-portrait-placeholder { display: grid; height: 100%; place-items: center; color: #7f8992; font-size: 3rem; }
-.role-chip { display: inline-flex; padding: .25rem .65rem; color: #ffd9c8; background: rgba(240, 100, 35, .13); border: 1px solid rgba(240, 100, 35, .3); border-radius: 99px; font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
-.login-wrap { display: grid; min-height: 100vh; place-items: center; padding: 2rem 1rem; }
-.login-panel { width: min(100%, 450px); padding: clamp(1.5rem, 4vw, 2.5rem); }
-.ow-login-logo { display: block; width: 4.6rem; height: 4.6rem; margin: 0 auto 1.25rem; object-fit: contain; border-radius: 50%; background: #101418; }
-.hero-banner { padding: 3.2rem 0 2rem; }
-.hero-detail-portrait { width: min(100%, 340px); max-height: 430px; object-fit: cover; border-radius: .85rem; }
-.ability-item { padding: 1rem; background: rgba(255,255,255,.035); border: 1px solid var(--ow-line); border-radius: .75rem; }
-.ability-icon { width: 42px; height: 42px; object-fit: cover; border-radius: .5rem; }
-.alert-ow { color: #ffe1d3; background: rgba(240, 100, 35, .12); border-color: rgba(240, 100, 35, .3); }
-@media (max-width: 575.98px) { .hero-banner { padding-top: 2.2rem; } .hero-portrait-wrap { height: 230px; } }
+
+.ow-navbar {
+    background: #101214;
+    border-bottom: 2px solid var(--ow-orange);
+}
+
+.ow-brand {
+    font-weight: 700;
+    letter-spacing: .03em;
+}
+
+.ow-brand-logo {
+    display: inline-block;
+    width: 2rem;
+    height: 2rem;
+    margin-right: .4rem;
+    object-fit: contain;
+    border-radius: 50%;
+    background: #101418;
+    vertical-align: middle;
+}
+
+.ow-container {
+    max-width: 1120px;
+}
+
+.ow-eyebrow {
+    margin-bottom: .4rem;
+    color: var(--ow-orange-light);
+    font-size: .9rem;
+    font-weight: 600;
+}
+
+.ow-title {
+    font-weight: 700;
+}
+
+.ow-muted {
+    color: var(--ow-muted);
+}
+
+.ow-panel {
+    background: var(--ow-panel);
+    border: 1px solid var(--ow-line);
+    border-radius: 6px;
+}
+
+.ow-accent {
+    color: var(--ow-orange-light);
+}
+
+.btn-ow {
+    --bs-btn-color: #17191c;
+    --bs-btn-bg: var(--ow-orange);
+    --bs-btn-border-color: var(--ow-orange);
+    --bs-btn-hover-color: #17191c;
+    --bs-btn-hover-bg: var(--ow-orange-light);
+    --bs-btn-hover-border-color: var(--ow-orange-light);
+    font-weight: 600;
+}
+
+.btn-outline-ow {
+    --bs-btn-color: #ffc09f;
+    --bs-btn-border-color: var(--ow-orange);
+    --bs-btn-hover-color: #17191c;
+    --bs-btn-hover-bg: var(--ow-orange);
+    --bs-btn-hover-border-color: var(--ow-orange);
+}
+
+.form-control,
+.form-select {
+    color: #f2f2f2;
+    background-color: #191c1f;
+    border-color: #555b61;
+    border-radius: 4px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    color: #fff;
+    background-color: #191c1f;
+    border-color: var(--ow-orange);
+    box-shadow: 0 0 0 .15rem rgba(240, 100, 35, .2);
+}
+
+.form-control::placeholder {
+    color: #92999f;
+}
+
+.form-label {
+    color: #e6e6e6;
+    font-weight: 600;
+}
+
+.hero-card {
+    height: 100%;
+    overflow: hidden;
+    color: #f2f2f2;
+    background: #22262a;
+    border: 1px solid var(--ow-line);
+    border-radius: 6px;
+}
+
+.hero-card:hover {
+    border-color: var(--ow-orange);
+}
+
+.hero-portrait-wrap {
+    height: 200px;
+    overflow: hidden;
+    background: #111416;
+}
+
+.hero-portrait {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 28%;
+}
+
+.hero-portrait-placeholder {
+    display: grid;
+    height: 100%;
+    place-items: center;
+    color: #92999f;
+    font-size: 2.5rem;
+}
+
+.role-chip {
+    display: inline-block;
+    padding: .25rem .55rem;
+    color: #ffd3bd;
+    background: #38271f;
+    border: 1px solid #70432d;
+    border-radius: 4px;
+    font-size: .72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.login-wrap {
+    display: grid;
+    min-height: 100vh;
+    place-items: center;
+    padding: 2rem 1rem;
+}
+
+.login-panel {
+    width: min(100%, 430px);
+    padding: 2rem;
+    border-left: 3px solid var(--ow-orange);
+}
+
+.ow-login-logo {
+    display: block;
+    width: 4.4rem;
+    height: 4.4rem;
+    margin: 0 auto 1rem;
+    object-fit: contain;
+    border-radius: 50%;
+    background: #101418;
+}
+
+.hero-banner {
+    padding: 2.5rem 0 1.75rem;
+    border-bottom: 1px solid #34393e;
+}
+
+.hero-detail-portrait {
+    width: min(100%, 340px);
+    max-height: 430px;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.ability-item {
+    padding: 1rem;
+    background: #202428;
+    border: 1px solid var(--ow-line);
+    border-radius: 5px;
+}
+
+.ability-icon {
+    width: 42px;
+    height: 42px;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+.alert-ow {
+    color: #ffe1d3;
+    background: #34251e;
+    border-color: #70432d;
+}
+
+@media (max-width: 575.98px) {
+    .hero-banner {
+        padding-top: 2rem;
+    }
+
+    .hero-portrait-wrap {
+        height: 220px;
+    }
+
+    .login-panel {
+        padding: 1.5rem;
+    }
+}

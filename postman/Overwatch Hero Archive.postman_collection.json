@@ -67,8 +67,10 @@
               ],
               "path": [
                 "api",
-                "token"
-              ]
+                "token",
+                ""
+              ],
+              "query": []
             },
             "description": "Usa las credenciales de un usuario Django activo; guarda automáticamente Access, Refresh y session_id.",
             "auth": {
@@ -117,8 +119,10 @@
               ],
               "path": [
                 "api",
-                "token"
-              ]
+                "token",
+                ""
+              ],
+              "query": []
             },
             "description": "",
             "auth": {
@@ -164,8 +168,10 @@
               "path": [
                 "api",
                 "token",
-                "refresh"
-              ]
+                "refresh",
+                ""
+              ],
+              "query": []
             },
             "description": "Rota y actualiza el refresh token si el servidor devuelve uno nuevo.",
             "auth": {
@@ -214,8 +220,10 @@
               "path": [
                 "api",
                 "overfast",
-                "health"
-              ]
+                "health",
+                ""
+              ],
+              "query": []
             },
             "description": "Consulta OverFast sin crear ni actualizar héroes.",
             "auth": {
@@ -248,8 +256,10 @@
               ],
               "path": [
                 "api",
-                "heroes"
-              ]
+                "heroes",
+                ""
+              ],
+              "query": []
             },
             "description": "",
             "auth": {
@@ -288,7 +298,13 @@
               "path": [
                 "api",
                 "heroes",
-                "?role=support"
+                ""
+              ],
+              "query": [
+                {
+                  "key": "role",
+                  "value": "support"
+                }
               ]
             },
             "description": "",
@@ -328,7 +344,13 @@
               "path": [
                 "api",
                 "heroes",
-                "?search=ana"
+                ""
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "ana"
+                }
               ]
             },
             "description": "",
@@ -381,8 +403,10 @@
               ],
               "path": [
                 "api",
-                "heroes"
-              ]
+                "heroes",
+                ""
+              ],
+              "query": []
             }
           },
           "event": [
@@ -414,8 +438,10 @@
               ],
               "path": [
                 "api",
-                "heroes"
-              ]
+                "heroes",
+                ""
+              ],
+              "query": []
             },
             "description": "",
             "auth": {
@@ -474,8 +500,10 @@
               "path": [
                 "api",
                 "heroes",
-                "{{heroKey}}"
-              ]
+                "{{heroKey}}",
+                ""
+              ],
+              "query": []
             },
             "description": "",
             "auth": {
@@ -519,8 +547,10 @@
               "path": [
                 "api",
                 "heroes",
-                "{{heroKey}}"
-              ]
+                "{{heroKey}}",
+                ""
+              ],
+              "query": []
             },
             "description": "",
             "auth": {
@@ -568,8 +598,10 @@
               "path": [
                 "api",
                 "heroes",
-                "{{heroKey}}"
-              ]
+                "{{heroKey}}",
+                ""
+              ],
+              "query": []
             },
             "description": "",
             "auth": {
@@ -607,8 +639,10 @@
               ],
               "path": [
                 "api",
-                "heroes"
-              ]
+                "heroes",
+                ""
+              ],
+              "query": []
             },
             "description": "",
             "auth": {
@@ -639,8 +673,10 @@
               ],
               "path": [
                 "api",
-                "schema"
-              ]
+                "schema",
+                ""
+              ],
+              "query": []
             },
             "description": "",
             "auth": {
@@ -677,8 +713,10 @@
               "path": [
                 "api",
                 "auth",
-                "logout"
-              ]
+                "logout",
+                ""
+              ],
+              "query": []
             },
             "description": "Ejecuta esta solicitud al final: revoca la sesión JWT usada en las llamadas anteriores.",
             "auth": {
@@ -736,7 +774,13 @@
                 "api",
                 "heroes",
                 "sync",
-                "?locale=es-es"
+                ""
+              ],
+              "query": [
+                {
+                  "key": "locale",
+                  "value": "es-es"
+                }
               ]
             },
             "description": "Importa el listado de OverFast y persiste sus datos resumidos en MySQL.",
@@ -778,7 +822,13 @@
                 "heroes",
                 "ana",
                 "sync-detail",
-                "?locale=es-es"
+                ""
+              ],
+              "query": [
+                {
+                  "key": "locale",
+                  "value": "es-es"
+                }
               ]
             },
             "description": "",
