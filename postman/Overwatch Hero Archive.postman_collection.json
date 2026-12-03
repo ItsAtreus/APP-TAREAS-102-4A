@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "fd3546b5-02b2-4319-80da-34e2f2ae9b86",
     "name": "Overwatch Hero Archive API",
-    "description": "Flujos de autenticación JWT, integración con OverFast, CRUD MySQL y documentación OpenAPI. Ejecuta las solicitudes en orden. La cuenta debe existir en Django.",
+    "description": "Pruebas EVA04 con JWT, CRUD temporal y documentación. Ejecuta la carpeta 01 para las pruebas de evaluación; la carpeta 02 de OverFast es opcional y modifica datos en MySQL.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -47,711 +47,763 @@
   ],
   "item": [
     {
-      "name": "1. Autenticación - obtener tokens JWT",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/token/",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "token"
-          ]
-        },
-        "description": "Usa las credenciales de un usuario Django activo; guarda automáticamente Access, Refresh y session_id.",
-        "auth": {
-          "type": "noauth"
-        },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
-      },
-      "event": [
+      "name": "01 - Evaluación EVA04 (sin sincronización de OverFast)",
+      "description": "Ejecuta esta carpeta en orden para demostrar JWT, GET, POST, PUT, DELETE, validación, protección y OpenAPI. El CRUD crea un héroe de prueba y lo elimina al final; completa la colección hasta la solicitud de eliminación.",
+      "item": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Login responde 200 y entrega tokens', () => pm.response.to.have.status(200));",
-              "const data = pm.response.json();",
-              "pm.environment.set('accessToken', data.access);",
-              "pm.environment.set('refreshToken', data.refresh);",
-              "pm.environment.set('sessionId', data.session_id);"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "2. Autenticación - rechazar credenciales inválidas",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/token/",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "token"
-          ]
-        },
-        "description": "",
-        "auth": {
-          "type": "noauth"
-        },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"username\": \"usuario_incorrecto\",\n  \"password\": \"clave_incorrecta\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
+          "name": "1. Autenticación - obtener tokens JWT",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/token/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "token"
+              ]
+            },
+            "description": "Usa las credenciales de un usuario Django activo; guarda automáticamente Access, Refresh y session_id.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"username\": \"{{username}}\",\r\n  \"password\": \"{{password}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
-          }
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Credenciales inválidas responden 401', () => pm.response.to.have.status(401));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "3. Autenticación - renovar access token",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/token/refresh/",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "token",
-            "refresh"
-          ]
-        },
-        "description": "Rota y actualiza el refresh token si el servidor devuelve uno nuevo.",
-        "auth": {
-          "type": "noauth"
-        },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"refresh\": \"{{refreshToken}}\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Refresh responde 200', () => pm.response.to.have.status(200));",
-              "const data = pm.response.json();",
-              "pm.environment.set('accessToken', data.access);",
-              "if (data.refresh) pm.environment.set('refreshToken', data.refresh);"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "4. OverFast - sincronizar roster",
-      "request": {
-        "method": "POST",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/heroes/sync/?locale=es-es",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "heroes",
-            "sync",
-            "?locale=es-es"
-          ]
-        },
-        "description": "Importa el listado de OverFast y persiste sus datos resumidos en MySQL.",
-        "auth": {
-          "type": "bearer",
-          "bearer": [
+          },
+          "event": [
             {
-              "key": "token",
-              "value": "{{accessToken}}",
-              "type": "string"
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login responde 200 y entrega tokens', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.environment.set('accessToken', data.access);",
+                  "pm.environment.set('refreshToken', data.refresh);",
+                  "pm.environment.set('sessionId', data.session_id);"
+                ]
+              }
             }
           ]
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Sincronización responde 200', () => pm.response.to.have.status(200));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "5. Héroes - listar todos",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/heroes/",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "heroes"
-          ]
         },
-        "description": "",
-        "auth": {
-          "type": "bearer",
-          "bearer": [
+        {
+          "name": "2. Autenticación - rechazar credenciales inválidas",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/token/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "token"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"username\": \"usuario_incorrecto\",\r\n  \"password\": \"clave_incorrecta\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
             {
-              "key": "token",
-              "value": "{{accessToken}}",
-              "type": "string"
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Credenciales inválidas responden 401', () => pm.response.to.have.status(401));"
+                ]
+              }
             }
           ]
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Listado responde 200', () => pm.response.to.have.status(200));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "6. Héroes - filtrar por rol",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/heroes/?role=support",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "heroes",
-            "?role=support"
-          ]
         },
-        "description": "",
-        "auth": {
-          "type": "bearer",
-          "bearer": [
+        {
+          "name": "3. Autenticación - renovar access token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/token/refresh/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "token",
+                "refresh"
+              ]
+            },
+            "description": "Rota y actualiza el refresh token si el servidor devuelve uno nuevo.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"refresh\": \"{{refreshToken}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
             {
-              "key": "token",
-              "value": "{{accessToken}}",
-              "type": "string"
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Refresh responde 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.environment.set('accessToken', data.access);",
+                  "if (data.refresh) pm.environment.set('refreshToken', data.refresh);"
+                ]
+              }
             }
           ]
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Filtro de rol responde 200', () => pm.response.to.have.status(200));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "7. Héroes - buscar por nombre o clave",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/heroes/?search=ana",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "heroes",
-            "?search=ana"
-          ]
         },
-        "description": "",
-        "auth": {
-          "type": "bearer",
-          "bearer": [
+        {
+          "name": "0. OverFast - comprobar conexión sin modificar héroes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/overfast/health/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "overfast",
+                "health"
+              ]
+            },
+            "description": "Consulta OverFast sin crear ni actualizar héroes.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
             {
-              "key": "token",
-              "value": "{{accessToken}}",
-              "type": "string"
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Conexión OverFast responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('La respuesta confirma conexión', () => pm.expect(pm.response.json().conectado).to.eql(true));",
+                  "pm.test('Devuelve la cantidad disponible', () => pm.expect(pm.response.json().heroes_disponibles).to.be.a('number'));"
+                ]
+              }
             }
           ]
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Búsqueda responde 200', () => pm.response.to.have.status(200));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "8. OverFast - importar detalle de Ana",
-      "request": {
-        "method": "POST",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/heroes/ana/sync-detail/?locale=es-es",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "heroes",
-            "ana",
-            "sync-detail",
-            "?locale=es-es"
-          ]
         },
-        "description": "",
-        "auth": {
-          "type": "bearer",
-          "bearer": [
+        {
+          "name": "5. Héroes - listar todos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/heroes/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "heroes"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
             {
-              "key": "token",
-              "value": "{{accessToken}}",
-              "type": "string"
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Listado responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
             }
           ]
-        }
-      },
-      "event": [
+        },
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Detalle importado responde 200', () => pm.response.to.have.status(200));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Prueba de validación - rechazar datos inválidos",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"name\": \"\",\n  \"role\": \"invalid\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
+          "name": "6. Héroes - filtrar por rol",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/heroes/?role=support",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "heroes",
+                "?role=support"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
             }
-          }
-        },
-        "url": {
-          "raw": "{{baseUrl}}/api/heroes/",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "heroes"
-          ]
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Datos inválidos responden 400', () => pm.response.to.have.status(400));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "9. Héroes - crear registro CRUD de prueba",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/heroes/",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "heroes"
-          ]
-        },
-        "description": "",
-        "auth": {
-          "type": "bearer",
-          "bearer": [
+          },
+          "event": [
             {
-              "key": "token",
-              "value": "{{accessToken}}",
-              "type": "string"
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Filtro de rol responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
             }
           ]
         },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"key\": \"{{heroKey}}\",\n  \"name\": \"Héroe Postman\",\n  \"role\": \"support\",\n  \"subrole\": \"Especialista\",\n  \"portrait\": \"\",\n  \"description\": \"Registro de prueba CRUD creado desde Postman.\",\n  \"location\": \"Prueba\",\n  \"birthday\": \"\",\n  \"age\": 25,\n  \"health\": 200,\n  \"armor\": 0,\n  \"shields\": 0,\n  \"gamemodes\": [\n    \"Prueba\"\n  ]\n}",
-          "options": {
-            "raw": {
-              "language": "json"
+        {
+          "name": "7. Héroes - buscar por nombre o clave",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/heroes/?search=ana",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "heroes",
+                "?search=ana"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
             }
-          }
-        }
-      },
-      "event": [
-        {
-          "listen": "prerequest",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.environment.set('heroKey', 'hero-test-' + Date.now());"
-            ]
-          }
-        },
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Crear responde 201', () => pm.response.to.have.status(201));",
-              "const data = pm.response.json();",
-              "pm.environment.set('heroKey', data.key);"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "10. Héroes - consultar registro CRUD de prueba",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/heroes/{{heroKey}}/",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "heroes",
-            "{{heroKey}}"
-          ]
-        },
-        "description": "",
-        "auth": {
-          "type": "bearer",
-          "bearer": [
+          },
+          "event": [
             {
-              "key": "token",
-              "value": "{{accessToken}}",
-              "type": "string"
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Búsqueda responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
             }
           ]
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Consulta responde 200', () => pm.response.to.have.status(200));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "11. Héroes - actualizar registro CRUD de prueba",
-      "request": {
-        "method": "PUT",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/heroes/{{heroKey}}/",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "heroes",
-            "{{heroKey}}"
-          ]
         },
-        "description": "",
-        "auth": {
-          "type": "bearer",
-          "bearer": [
+        {
+          "name": "Prueba de validación - rechazar datos inválidos",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"name\": \"\",\r\n  \"role\": \"invalid\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/heroes/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "heroes"
+              ]
+            }
+          },
+          "event": [
             {
-              "key": "token",
-              "value": "{{accessToken}}",
-              "type": "string"
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Datos inválidos responden 400', () => pm.response.to.have.status(400));"
+                ]
+              }
             }
           ]
         },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"key\": \"{{heroKey}}\",\n  \"name\": \"Héroe Postman actualizado\",\n  \"role\": \"support\",\n  \"subrole\": \"Especialista\",\n  \"portrait\": \"\",\n  \"description\": \"Registro actualizado con PUT.\",\n  \"location\": \"Prueba\",\n  \"birthday\": \"\",\n  \"age\": 26,\n  \"health\": 250,\n  \"armor\": 0,\n  \"shields\": 0,\n  \"gamemodes\": [\n    \"Prueba\",\n    \"Actualizado\"\n  ]\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
-      },
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Actualización responde 200', () => pm.response.to.have.status(200));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "12. Héroes - eliminar registro CRUD de prueba",
-      "request": {
-        "method": "DELETE",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/heroes/{{heroKey}}/",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "heroes",
-            "{{heroKey}}"
-          ]
-        },
-        "description": "",
-        "auth": {
-          "type": "bearer",
-          "bearer": [
+          "name": "9. Héroes - crear registro CRUD de prueba",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/heroes/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "heroes"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"key\": \"{{heroKey}}\",\r\n  \"name\": \"Héroe Postman\",\r\n  \"role\": \"support\",\r\n  \"subrole\": \"Especialista\",\r\n  \"portrait\": \"\",\r\n  \"description\": \"Registro de prueba CRUD creado desde Postman.\",\r\n  \"location\": \"Prueba\",\r\n  \"birthday\": \"\",\r\n  \"age\": 25,\r\n  \"health\": 200,\r\n  \"armor\": 0,\r\n  \"shields\": 0,\r\n  \"gamemodes\": [\r\n    \"Prueba\"\r\n  ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
             {
-              "key": "token",
-              "value": "{{accessToken}}",
-              "type": "string"
-            }
-          ]
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Eliminar responde 204', () => pm.response.to.have.status(204));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "13. Seguridad - endpoint protegido sin token",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/heroes/",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "heroes"
-          ]
-        },
-        "description": "",
-        "auth": {
-          "type": "noauth"
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Sin JWT responde 401', () => pm.response.to.have.status(401));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "14. Documentación - esquema OpenAPI",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/schema/",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "schema"
-          ]
-        },
-        "description": "",
-        "auth": {
-          "type": "noauth"
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Esquema OpenAPI responde 200', () => pm.response.to.have.status(200));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "15. Autenticación - cerrar y revocar sesión",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/auth/logout/",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "auth",
-            "logout"
-          ]
-        },
-        "description": "Ejecuta esta solicitud al final: revoca la sesión JWT usada en las llamadas anteriores.",
-        "auth": {
-          "type": "bearer",
-          "bearer": [
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set('heroKey', 'hero-test-' + Date.now());"
+                ]
+              }
+            },
             {
-              "key": "token",
-              "value": "{{accessToken}}",
-              "type": "string"
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Crear responde 201', () => pm.response.to.have.status(201));",
+                  "const data = pm.response.json();",
+                  "pm.environment.set('heroKey', data.key);"
+                ]
+              }
             }
           ]
         },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"refresh\": \"{{refreshToken}}\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
-      },
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Logout revoca la sesión', () => pm.response.to.have.status(200));",
-              "pm.environment.unset('accessToken');",
-              "pm.environment.unset('refreshToken');",
-              "pm.environment.unset('sessionId');"
-            ]
-          }
+          "name": "10. Héroes - consultar registro CRUD de prueba",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/heroes/{{heroKey}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "heroes",
+                "{{heroKey}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Consulta responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "11. Héroes - actualizar registro CRUD de prueba",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/heroes/{{heroKey}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "heroes",
+                "{{heroKey}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"key\": \"{{heroKey}}\",\r\n  \"name\": \"Héroe Postman actualizado\",\r\n  \"role\": \"support\",\r\n  \"subrole\": \"Especialista\",\r\n  \"portrait\": \"\",\r\n  \"description\": \"Registro actualizado con PUT.\",\r\n  \"location\": \"Prueba\",\r\n  \"birthday\": \"\",\r\n  \"age\": 26,\r\n  \"health\": 250,\r\n  \"armor\": 0,\r\n  \"shields\": 0,\r\n  \"gamemodes\": [\r\n    \"Prueba\",\r\n    \"Actualizado\"\r\n  ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Actualización responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "12. Héroes - eliminar registro CRUD de prueba",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/heroes/{{heroKey}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "heroes",
+                "{{heroKey}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Eliminar responde 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "13. Seguridad - endpoint protegido sin token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/heroes/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "heroes"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Sin JWT responde 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "14. Documentación - esquema OpenAPI",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/schema/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "schema"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Esquema OpenAPI responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "15. Autenticación - cerrar y revocar sesión",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/logout/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "logout"
+              ]
+            },
+            "description": "Ejecuta esta solicitud al final: revoca la sesión JWT usada en las llamadas anteriores.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"refresh\": \"{{refreshToken}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Logout revoca la sesión', () => pm.response.to.have.status(200));",
+                  "pm.environment.unset('accessToken');",
+                  "pm.environment.unset('refreshToken');",
+                  "pm.environment.unset('sessionId');"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 - Opcional OverFast (puede modificar héroes en MySQL)",
+      "description": "Ejecuta estas solicitudes solo cuando quieras sincronizar: el roster puede crear o actualizar muchos registros y el detalle de Ana actualiza ese héroe.",
+      "item": [
+        {
+          "name": "4. OverFast - sincronizar roster",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/heroes/sync/?locale=es-es",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "heroes",
+                "sync",
+                "?locale=es-es"
+              ]
+            },
+            "description": "Importa el listado de OverFast y persiste sus datos resumidos en MySQL.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Sincronización responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8. OverFast - importar detalle de Ana",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/heroes/ana/sync-detail/?locale=es-es",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "heroes",
+                "ana",
+                "sync-detail",
+                "?locale=es-es"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Detalle importado responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         }
       ]
     }

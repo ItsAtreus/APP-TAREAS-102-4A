@@ -279,6 +279,23 @@ paths:
           description: ''
         '502':
           description: OverFast no respondió correctamente.
+  /api/overfast/health/:
+    get:
+      operationId: api_overfast_health_retrieve
+      summary: Comprobar la conexión con OverFast sin cambiar héroes
+      tags:
+      - OverFast
+      security:
+      - jwtAuth: []
+      - sessionAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OverFastHealthResponse'
+          description: ''
   /api/token/:
     post:
       operationId: api_token_create
@@ -469,6 +486,16 @@ components:
       properties:
         refresh:
           type: string
+    OverFastHealthResponse:
+      type: object
+      properties:
+        conectado:
+          type: boolean
+        heroes_disponibles:
+          type: integer
+      required:
+      - conectado
+      - heroes_disponibles
     OverFastSyncResponse:
       type: object
       properties:
@@ -558,9 +585,9 @@ components:
       - other
       type: string
       description: |-
-        * `tank` - Tank
-        * `damage` - Damage
-        * `support` - Support
+        * `tank` - Tanque
+        * `damage` - DPS
+        * `support` - Healer
         * `other` - Otro
     SourceEnum:
       enum:

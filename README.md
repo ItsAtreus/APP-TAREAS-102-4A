@@ -63,7 +63,7 @@ Importa desde Postman los dos archivos de `postman/`:
 1. `Overwatch Hero Archive.postman_collection.json`
 2. `Overwatch Hero Archive - local.postman_environment.json`
 
-Selecciona el entorno **Overwatch Hero Archive - local**, deja `baseUrl` como `http://127.0.0.1:8000` y completa localmente `username` y `password` con una cuenta Django activa. Ejecuta las solicitudes en orden: la colección almacena tokens al iniciar sesión, hace sync y CRUD, verifica una solicitud sin token y cierra la sesión al final. La colección incluye solicitudes para errores de credenciales, filtros, actualización del token, sincronización OverFast, CRUD y el esquema OpenAPI.
+Selecciona el entorno **Overwatch Hero Archive - local**, deja `baseUrl` como `http://127.0.0.1:8000` y completa localmente `username` y `password` con una cuenta Django activa. Ejecuta en orden la carpeta **01 - Evaluación EVA04**: obtiene y renueva JWT, prueba GET/POST/PUT/DELETE, valida datos y accesos, y consulta OpenAPI. El CRUD crea un héroe temporal de prueba; completa la carpeta hasta DELETE para quitarlo. La carpeta **02 - Opcional OverFast** puede crear o actualizar héroes en MySQL, por lo que ejecútala solo si quieres sincronizar. El entorno no contiene credenciales reales.
 
 ## GitHub
 
